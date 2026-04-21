@@ -4,7 +4,7 @@ import SectionTitle from "../../components/ui/SectionTitle";
 import Button from "../../components/ui/Button";
 import Toggle from "../../components/ui/Toggle";
 import { C, F } from "../../styles/theme";
-import { MOCK_CATEGORIES } from "../../data/mockData";
+import { MOCK_CATEGORIES, MOCK_PROVIDERS } from "../../data/mockData";
 import apiClient from "../../api/apiClient";
 
 export default function Categories() {
@@ -14,8 +14,22 @@ export default function Categories() {
   useEffect(() => {
     // Try to load from API (our DB), fallback to mock
     apiClient.get("/categories/")
-      .then((res) => { setCategories(res.data); setLoading(false); })
-      .catch(() => { setCategories(MOCK_CATEGORIES); setLoading(false); });
+      .then((res) => { 
+        const cats = res.data.map(c => ({
+          ...c,
+          providers_count: MOCK_PROVIDERS.filter(p => p.categories?.some(pc => pc.id === c.id)).length
+        }));
+        setCategories(cats); 
+        setLoading(false); 
+      })
+      .catch(() => { 
+        const cats = MOCK_CATEGORIES.map(c => ({
+          ...c,
+          providers_count: MOCK_PROVIDERS.filter(p => p.categories?.some(pc => pc.id === c.id)).length
+        }));
+        setCategories(cats); 
+        setLoading(false); 
+      });
   }, []);
 
   const toggleActive = (id) => {
@@ -47,7 +61,7 @@ export default function Categories() {
             </div>
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 700, color: C.dark, fontSize: 14 }}>{cat.name}</div>
-              <div style={{ fontSize: 12, color: C.muted }}>{cat.providers_count} providers</div>
+              <div style={{ fontSize: 12, color: C.muted }}>{cat.providers_count || 0} providers</div>
             </div>
             <Toggle enabled={cat.is_active !== false} onChange={() => toggleActive(cat.id)} />
           </Card>

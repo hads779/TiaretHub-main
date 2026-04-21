@@ -6,13 +6,14 @@ import { C } from "../../styles/theme";
 import { MOCK_REQUESTS, MOCK_REVIEWS } from "../../data/mockData";
 
 export default function Overview() {
-  const myRequests = MOCK_REQUESTS.filter(r => r.client.startsWith("Rachid"));
-  const myReviews = MOCK_REVIEWS.filter(r => r.client.startsWith("Rachid"));
+  /* filter for Rachid (demo user) */
+  const myRequests = MOCK_REQUESTS.filter(r => r.client?.startsWith("Rachid"));
+  const myReviews = MOCK_REVIEWS.filter(r => r.client?.startsWith("Rachid"));
 
   const stats = [
     { icon: "📬", label: "Total Requests", value: myRequests.length, color: C.primary, bg: C.primaryLt },
-    { icon: "🔄", label: "In Progress",    value: myRequests.filter(r => r.statut === "en_cours" || r.statut === "acceptee").length, color: C.blue, bg: C.blueLt },
-    { icon: "✅", label: "Completed",      value: myRequests.filter(r => r.statut === "terminee").length, color: C.green, bg: C.greenLt },
+    { icon: "🔄", label: "In Progress",    value: myRequests.filter(r => r.status === "IN_PROGRESS" || r.status === "ACCEPTED").length, color: C.blue, bg: C.blueLt },
+    { icon: "✅", label: "Completed",      value: myRequests.filter(r => r.status === "COMPLETED").length, color: C.green, bg: C.greenLt },
     { icon: "⭐", label: "Reviews Given",  value: myReviews.length, color: C.yellow, bg: C.yellowLt },
   ];
 
@@ -30,9 +31,9 @@ export default function Overview() {
               <div key={r.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", background: C.grayLt, borderRadius: 10 }}>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 13, fontWeight: 600, color: C.dark }}>{r.titre}</div>
-                  <div style={{ fontSize: 11, color: C.muted }}>{r.provider || "Awaiting provider"} · {r.date}</div>
+                  <div style={{ fontSize: 11, color: C.muted }}>{r.provider || "Awaiting provider"} · {r.desired_date}</div>
                 </div>
-                <Badge statut={r.statut} />
+                <Badge statut={r.status} />
               </div>
             ))}
           </div>

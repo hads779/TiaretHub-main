@@ -8,8 +8,8 @@ import { MOCK_REQUESTS, MOCK_USERS } from "../../data/mockData";
 export default function Overview() {
   const stats = [
     { icon: "👥", label: "Total Users",    value: MOCK_USERS.length,  sub: "+3 this week", color: C.blue,   bg: C.blueLt },
-    { icon: "🛠️", label: "Providers",      value: MOCK_USERS.filter(u => u.user_type === "provider").length, sub: "Active", color: C.green,  bg: C.greenLt },
-    { icon: "📬", label: "Active Requests", value: MOCK_REQUESTS.filter(r => r.statut !== "terminee" && r.statut !== "annulee").length, sub: "In progress", color: C.primary, bg: C.primaryLt },
+    { icon: "🛠️", label: "Providers",      value: MOCK_PROVIDERS.length, sub: "Active", color: C.green,  bg: C.greenLt },
+    { icon: "📬", label: "Active Requests", value: MOCK_REQUESTS.filter(r => !["COMPLETED", "CANCELLED", "REJECTED"].includes(r.status)).length, sub: "In progress", color: C.primary, bg: C.primaryLt },
     { icon: "⭐", label: "Avg Rating",     value: "4.7", sub: "Platform average", color: C.yellow, bg: C.yellowLt },
   ];
 
@@ -55,7 +55,7 @@ export default function Overview() {
                   <div style={{ fontSize: 13, fontWeight: 600, color: C.dark }}>{r.titre}</div>
                   <div style={{ fontSize: 11, color: C.muted }}>{r.client} → {r.provider || "Unassigned"}</div>
                 </div>
-                <Badge statut={r.statut} />
+                <Badge statut={r.status} />
               </div>
             ))}
           </div>

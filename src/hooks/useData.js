@@ -34,6 +34,7 @@ export default function useData(endpoint, mockFallback = null) {
       });
 
     return () => { isMounted = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [endpoint]);
 
   return { data, loading, error, setData };

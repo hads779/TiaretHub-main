@@ -1,7 +1,18 @@
 import { STATUS_CONFIG } from "../../styles/theme";
 
+/* Map legacy French status keys to the standard STATUS_CONFIG keys */
+const LEGACY_MAP = {
+  en_attente: "PENDING",
+  en_cours: "IN_PROGRESS",
+  terminee: "COMPLETED",
+  acceptee: "ACCEPTED",
+  annulee: "CANCELLED",
+  refusee: "REJECTED",
+};
+
 export default function Badge({ statut }) {
-  const s = STATUS_CONFIG[statut];
+  const key = LEGACY_MAP[statut] || statut;
+  const s = STATUS_CONFIG[key];
   if (!s) return null;
   return (
     <span

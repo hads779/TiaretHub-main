@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { C, F } from "../styles/theme";
+import { MOCK_CATEGORIES } from "../data/mockData";
 
 /* ─────────────────────────────────────────────────────────
    AuthPage — Shared features & logic
@@ -14,22 +15,7 @@ const FEATURES = [
   { icon: "🔒", title: "Secure Platform",        desc: "Your data is protected and never shared with third parties." },
 ];
 
-const CATEGORIES_WITH_SKILLS = {
-  "Plumbing":      ["Leak Repair","Pipe Installation","Bathroom Fitting","Water Heaters","Drainage","Sewage"],
-  "Electrical":    ["Wiring","Panel Upgrades","Safety Inspections","Lighting","Generator Install","CCTV"],
-  "Painting":      ["Interior Painting","Exterior Painting","Wallpaper","Decorative Finish","Sanding","Priming"],
-  "Carpentry":     ["Custom Furniture","Kitchen Cabinets","Door Frames","Woodwork","Flooring","Shelving"],
-  "AC & HVAC":     ["AC Installation","AC Repair","Gas Recharge","Maintenance","Ventilation","Heating"],
-  "Cleaning":      ["Home Cleaning","Office Cleaning","Deep Cleaning","Post-Construction","Carpet Cleaning","Window Cleaning"],
-  "Gardening":     ["Lawn Mowing","Tree Trimming","Planting","Irrigation","Landscaping","Pest Control"],
-  "Construction":  ["Masonry","Tiling","Plastering","Roofing","Demolition","Foundation Work"],
-};
 
-const DEMO_ACCOUNTS = [
-  { email: "client@TiaretHub.dz",   password: "client123",   role: "client",   label: "Client",   icon: "👤", color: "#1971c2", colorLt: "#e7f5ff" },
-  { email: "provider@TiaretHub.dz", password: "provider123", role: "provider", label: "Provider", icon: "🔧", color: "#e8590c", colorLt: "#fff4f0" },
-  { email: "admin@TiaretHub.dz",    password: "admin123",    role: "admin",    label: "Admin",    icon: "⚙️", color: "#2f9e44", colorLt: "#ebfbee" },
-];
 
 function Field({ label, type = "text", value, onChange, placeholder, required }) {
   const [showPw, setShowPw] = useState(false);
@@ -90,6 +76,7 @@ function SubmitBtn({ loading, label, loadingLabel }) {
 function LoginForm({ onForgot, login }) {
   const [email, setEmail]       = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading]   = useState(false);
   const [error, setError]       = useState("");
 
@@ -102,31 +89,15 @@ function LoginForm({ onForgot, login }) {
     const result = login(email, password);
     if (result && !result.success) setError("Invalid email or password.");
   };
-
-  const fillDemo = (u) => { setEmail(u.email); setPassword(u.password); setError(""); };
-
   return (
     <form onSubmit={handleSubmit}>
-      {/* Demo accounts */}
-      <div style={{ marginBottom: 20 }}>
-        <p style={{ fontSize: 11, fontWeight: 700, color: "#adb5bd", letterSpacing: 1, textTransform: "uppercase", marginBottom: 8 }}>
-          🧪 Demo accounts — click to fill
-        </p>
-        <div style={{ display: "flex", gap: 8 }}>
-          {DEMO_ACCOUNTS.map(u => (
-            <button key={u.role} type="button" onClick={() => fillDemo(u)}
-              style={{ flex: 1, padding: "8px 6px", borderRadius: 10, border: `2px solid ${email === u.email ? u.color : C.gray}`, background: email === u.email ? u.colorLt : C.grayLt, cursor: "pointer", textAlign: "center", transition: "all .15s", fontFamily: F.body }}
-              onMouseOver={e => { e.currentTarget.style.borderColor = u.color; e.currentTarget.style.background = u.colorLt; }}
-              onMouseOut={e => { if (email !== u.email) { e.currentTarget.style.borderColor = C.gray; e.currentTarget.style.background = C.grayLt; } }}>
-              <div style={{ fontSize: 20, marginBottom: 2 }}>{u.icon}</div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: email === u.email ? u.color : C.text }}>{u.label}</div>
-            </button>
-          ))}
-        </div>
-      </div>
       <Field label="Email Address" type="email" value={email} onChange={setEmail} placeholder="client@TiaretHub.dz" required />
       <Field label="Password" type="password" value={password} onChange={setPassword} placeholder="Your password" required />
-      <div style={{ display: "flex", justifyContent: "flex-end", marginTop: -4, marginBottom: 16 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: -4, marginBottom: 16 }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 13, color: C.text, fontWeight: 500, fontFamily: F.body }}>
+          <input type="checkbox" checked={rememberMe} onChange={e => setRememberMe(e.target.checked)} style={{ accentColor: C.primary, width: 16, height: 16 }} />
+          Remember me
+        </label>
         <button type="button" onClick={onForgot}
           style={{ background: "none", border: "none", color: C.primary, fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", fontFamily: F.body }}>
           Forgot password?
@@ -142,26 +113,38 @@ function RegisterForm({ login }) {
   const [userType, setUserType] = useState(null);
   const [username, setUsername] = useState("");
   const [email, setEmail]         = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [password, setPassword]   = useState("");
   const [confirm, setConfirm]     = useState("");
-  const [selectedCategory, setSelectedCategory]   = useState("");
-  const [selectedSkills, setSelectedSkills]       = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [agreed, setAgreed]   = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState("");
-  const [agreed, setAgreed]   = useState(false);
-
-  const toggleSkill = (s) => setSelectedSkills(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s]);
 
   const handleSubmit = async (e) => {
-    e.preventDefault(); setError("");
-    if (!username || !email || !password) { setError("Please fill in all required fields."); return; }
+    e.preventDefault();
+    setError("");
+    if (!username || !email || !phoneNumber || !password) { setError("Please fill in all required fields."); return; }
     if (password !== confirm) { setError("Passwords do not match."); return; }
     if (password.length < 8) { setError("Password must be at least 8 characters."); return; }
-    if (userType === "provider" && (!selectedCategory || selectedSkills.length === 0)) {
-      setError("Please select a service category and at least one skill."); return;
-    }
     if (!agreed) { setError("Please agree to the terms."); return; }
+    
+    if (userType === "provider" && selectedCategory === null) {
+      setError("Please select at least one main service category.");
+      return;
+    }
+
     setLoading(true);
+    const payload = userType === "client" ? {
+      username, email, phone_number: phoneNumber, password, confirm_password: confirm
+    } : {
+      username, email, phone_number: phoneNumber, password, confirm_password: confirm,
+      selected_service_ids: [selectedCategory], // Mapped for AUTH_FINAL
+      selected_task_ids: [] // Tasks are defined later in the dashboard
+    };
+    
+    console.log(`[Mock] Payload sent to /auth/register/${userType}:`, payload);
+    
     await new Promise(r => setTimeout(r, 900));
     setLoading(false);
     login(email, password);
@@ -175,7 +158,7 @@ function RegisterForm({ login }) {
           { id: "client",   icon: "🔍", title: "Find a Service Provider",  sub: "I'm looking for a professional for a job." },
           { id: "provider", icon: "🔧", title: "Register as Provider",     sub: "I'm a professional and want to offer services." },
         ].map(opt => (
-          <div key={opt.id} onClick={() => setUserType(opt.id)}
+          <div key={opt.id} onClick={() => setUserType(opt.id) }
             style={{ padding: "20px", borderRadius: 14, border: `2px solid ${C.gray}`, cursor: "pointer", display: "flex", alignItems: "center", gap: 16, transition: "all .2s" }}
             onMouseOver={e => { e.currentTarget.style.borderColor = C.primary; e.currentTarget.style.background = C.primaryLt; }}
             onMouseOut={e => { e.currentTarget.style.borderColor = C.gray; e.currentTarget.style.background = C.white; }}>
@@ -192,60 +175,53 @@ function RegisterForm({ login }) {
 
   return (
     <form onSubmit={handleSubmit} style={{ animation: "fadeUp .35s ease both" }}>
-      <button type="button" onClick={() => { setUserType(null); setSelectedCategory(""); setSelectedSkills([]); }}
-        style={{ background: "none", border: "none", color: C.muted, fontSize: 13, fontWeight: 600, cursor: "pointer", marginBottom: 12, fontFamily: F.body }}>
-        ← Back
-      </button>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+        <button type="button" onClick={() => setUserType(null) }
+          style={{ background: "none", border: "none", color: C.muted, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: F.body }}>
+          ← Back
+        </button>
+      </div>
+      
       <div style={{ background: C.grayLt, borderRadius: 10, padding: "10px 14px", fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 16 }}>
-        {userType === "client" ? "👤 Creating a Client account" : "🛠️ Creating a Provider account"}
+        {userType === "client" ? "👤 Client Registration" : "🛠️ Provider Registration"}
       </div>
 
       {userType === "provider" && (
-        <>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ fontSize: 13, fontWeight: 700, color: C.text, display: "block", marginBottom: 8 }}>
-              Professional Category <span style={{ color: C.primary }}>*</span>
-            </label>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-              {Object.keys(CATEGORIES_WITH_SKILLS).map(cat => (
-                <button key={cat} type="button"
-                  onClick={() => { setSelectedCategory(cat); setSelectedSkills([]); }}
-                  style={{ padding: "8px 16px", borderRadius: 20, fontSize: 13, fontWeight: 700, fontFamily: F.body, cursor: "pointer", transition: "all .15s", border: `2px solid ${selectedCategory === cat ? C.primary : C.gray}`, background: selectedCategory === cat ? C.primaryLt : C.white, color: selectedCategory === cat ? C.primary : C.text }}>
-                  {cat}
+        <div style={{ marginBottom: 16 }}>
+          <label style={{ fontSize: 13, fontWeight: 700, color: C.text, display: "block", marginBottom: 8 }}>
+            Main Service (Category) <span style={{ color: C.primary }}>*</span>
+          </label>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {MOCK_CATEGORIES.map((cat) => {
+              const isSelected = selectedCategory === cat.id;
+              return (
+                <button key={cat.id} type="button"
+                  onClick={() => setSelectedCategory(isSelected ? null : cat.id)}
+                  style={{ padding: "8px 16px", borderRadius: 20, fontSize: 13, fontWeight: 700, fontFamily: F.body, cursor: "pointer", transition: "all .15s", border: `2px solid ${isSelected ? C.primary : C.gray}`, background: isSelected ? C.primaryLt : C.white, color: isSelected ? C.primary : C.text }}>
+                  {cat.name} {isSelected && "✓"}
                 </button>
-              ))}
-            </div>
+              );
+            })}
           </div>
-          {selectedCategory && (
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ fontSize: 13, fontWeight: 700, color: C.text, display: "block", marginBottom: 8 }}>
-                Skills in {selectedCategory} <span style={{ color: C.primary }}>*</span>
-              </label>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {CATEGORIES_WITH_SKILLS[selectedCategory].map(s => {
-                  const active = selectedSkills.includes(s);
-                  return (
-                    <button key={s} type="button" onClick={() => toggleSkill(s)}
-                      style={{ padding: "6px 14px", borderRadius: 20, border: `2px solid ${active ? C.primary : C.gray}`, background: active ? C.primary : C.white, color: active ? C.white : C.text, fontSize: 13, fontWeight: active ? 700 : 400, cursor: "pointer", transition: "all .2s", fontFamily: F.body }}>
-                      {s}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </>
+          <div style={{ fontSize: 11, color: C.muted, marginTop: 8 }}>
+            💡 You will be able to add specific tasks and skills in your dashboard after registration.
+          </div>
+        </div>
       )}
 
       <Field label="Full Name" value={username} onChange={setUsername} placeholder="Karim Boudiaf" required />
       <Field label="Email Address" type="email" value={email} onChange={setEmail} placeholder="you@example.com" required />
+      <Field label="Phone Number" type="tel" value={phoneNumber} onChange={setPhoneNumber} placeholder="0555 12 34 56" required />
       <Field label="Password" type="password" value={password} onChange={setPassword} placeholder="At least 8 characters" required />
       <Field label="Confirm Password" type="password" value={confirm} onChange={setConfirm} placeholder="Repeat your password" required />
+      
       <label style={{ display: "flex", alignItems: "flex-start", gap: 10, cursor: "pointer", marginBottom: 16, fontSize: 13, color: C.text, lineHeight: 1.5 }}>
         <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} style={{ accentColor: C.primary, marginTop: 2 }} />
-        I agree to the <a href="#" style={{ color: C.primary }}>Terms of Use</a>
+        I agree to the <span style={{ color: C.primary }}>Terms of Use</span>
       </label>
+
       {error && <div style={{ background: "#fff0f0", border: `1px solid #fcc`, borderRadius: 8, padding: "10px 14px", color: "#c0392b", fontSize: 13, marginBottom: 16 }}>⚠️ {error}</div>}
+      
       <SubmitBtn loading={loading} label="Create Account →" loadingLabel="Creating..." />
     </form>
   );
@@ -290,7 +266,6 @@ function ForgotForm({ onBack }) {
 export default function AuthPage({ login, authMode }) {
   const [tab, setTab]             = useState(authMode === "signup" ? "register" : "login");
   const [showForgot, setShowForgot] = useState(false);
-  const navigate = useNavigate();
 
   return (
     <div style={{ fontFamily: F.body, minHeight: "100vh", background: C.grayLt }}>

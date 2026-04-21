@@ -52,21 +52,23 @@ export const R = theme.radius;
 
 /* ── Status configs used across dashboards ── */
 export const STATUS_CONFIG = {
-  en_attente: { label: "Pending",     bg: C.yellowLt, color: C.yellow,  icon: "⏳" },
-  acceptee:   { label: "Accepted",    bg: C.blueLt,   color: C.blue,    icon: "✅" },
-  en_cours:   { label: "In Progress", bg: C.purpleLt, color: C.purple,  icon: "🔄" },
-  terminee:   { label: "Completed",   bg: C.greenLt,  color: C.green,   icon: "🎉" },
-  annulee:    { label: "Cancelled",   bg: C.redLt,    color: C.red,     icon: "✕"  },
+  PENDING:     { label: "Pending",     bg: C.yellowLt, color: C.yellow,  icon: "⏳" },
+  NEGOTIATING: { label: "Negotiating", bg: C.tealLt,   color: C.teal,    icon: "💬" },
+  ACCEPTED:    { label: "Accepted",    bg: C.blueLt,   color: C.blue,    icon: "✅" },
+  IN_PROGRESS: { label: "In Progress", bg: C.purpleLt, color: C.purple,  icon: "🔄" },
+  COMPLETED:   { label: "Completed",   bg: C.greenLt,  color: C.green,   icon: "🎉" },
+  REJECTED:    { label: "Rejected",    bg: C.redLt,    color: C.red,     icon: "⚠️" },
+  CANCELLED:   { label: "Cancelled",   bg: C.grayLt,   color: C.muted,   icon: "✕"  },
 };
 
 export const ACCOUNT_STATUS_CONFIG = {
-  ACTIVE:    { label: "Active",    bg: C.greenLt,  color: C.green  },
-  PENDING:   { label: "Pending",   bg: C.yellowLt, color: C.yellow },
-  SUSPENDED: { label: "Suspended", bg: C.redLt,    color: C.red    },
+  ACTIVE:    { label: "Active",    bg: C.greenLt,  color: C.green,  icon: "✅" },
+  PENDING:   { label: "Pending",   bg: C.yellowLt, color: C.yellow, icon: "⏳" },
+  SUSPENDED: { label: "Suspended", bg: C.redLt,    color: C.red,    icon: "🚫" },
 };
 
 export const SERVICE_STATUS_CONFIG = {
-  PUBLISHED: { label: "Published", bg: C.greenLt,  color: C.green  },
-  DRAFT:     { label: "Draft",     bg: C.yellowLt, color: C.yellow },
-  ARCHIVED:  { label: "Archived",  bg: C.grayLt,   color: C.muted  },
+  PUBLISHED: { label: "Published", bg: C.greenLt,  color: C.green,  icon: "🌍" },
+  DRAFT:     { label: "Draft",     bg: C.yellowLt, color: C.yellow, icon: "📝" },
+  ARCHIVED:  { label: "Archived",  bg: C.grayLt,   color: C.muted,  icon: "📦" },
 };

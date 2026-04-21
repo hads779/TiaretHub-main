@@ -56,7 +56,7 @@ export default function HomePage({ isLoggedIn, logout, currentUser }) {
 
           {/* Headline */}
           <h1 className="fade-up" style={{ fontFamily: F.heading, fontSize: "clamp(2.4rem, 5vw, 3.6rem)", fontWeight: 800, color: "#fff", lineHeight: 1.1, marginBottom: 20 }}>
-            Find Skilled Service Providers<br />
+            Find Professional Service Providers<br />
             <span style={{ color: C.primary }}>Across Tiaret Wilaya</span>
           </h1>
 
@@ -185,7 +185,7 @@ export default function HomePage({ isLoggedIn, logout, currentUser }) {
       {/* ── CTA ── */}
       <section style={{ padding: "80px 5%", background: `linear-gradient(135deg, ${C.primary}, ${C.primaryDk})`, textAlign: "center" }}>
         <h2 style={{ fontFamily: F.heading, fontSize: "clamp(1.8rem, 3vw, 2.6rem)", fontWeight: 800, color: "#fff", marginBottom: 16 }}>
-          Are You a Skilled Professional in Tiaret?
+          Are You a Professional in Tiaret?
         </h2>
         <p style={{ color: "#ffffff99", fontSize: 17, marginBottom: 36, maxWidth: 480, margin: "0 auto 36px" }}>
           Create your free profile, upload your photos, and start getting contacted by clients across Tiaret wilaya today.

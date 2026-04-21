@@ -6,7 +6,6 @@ import HomePage from "./pages/HomePage";
 import BrowsePage from "./pages/BrowsePage";
 import ProviderProfile from "./pages/ProviderProfile";
 import AuthPage from "./pages/AuthPage";
-import ReviewsPage from "./pages/ReviewsPage";
 import AboutPage from "./pages/AboutPage";
 import MessagesPage from "./pages/MessagesPage";
 import AIAssistantPage from "./pages/AIAssistantPage";
@@ -31,7 +30,8 @@ export default function App() {
       return { success: true, user: found };
     }
     // Fallback for any login (Demo purpose)
-    const fallbackUser = { email, role: "client", name: email.split("@")[0] };
+    const namePart = email.split("@")[0];
+    const fallbackUser = { email, role: "client", first_name: namePart, last_name: "", name: namePart };
     setIsLoggedIn(true);
     setCurrentUser(fallbackUser);
     return { success: true, user: fallbackUser };
@@ -56,7 +56,6 @@ export default function App() {
             <AuthPage login={login} />
           )
         } />
-        <Route path="/reviews" element={<ReviewsPage isLoggedIn={isLoggedIn} logout={logout} currentUser={currentUser} />} />
         <Route path="/about" element={<AboutPage isLoggedIn={isLoggedIn} logout={logout} currentUser={currentUser} />} />
         <Route path="/messages" element={<MessagesPage isLoggedIn={isLoggedIn} logout={logout} currentUser={currentUser} />} />
         <Route path="/smart-ai" element={<AIAssistantPage isLoggedIn={isLoggedIn} logout={logout} currentUser={currentUser} />} />

@@ -13,7 +13,7 @@ export default function Footer() {
               Tiaret<span style={{ color: C.primary }}>Hub</span>
             </div>
             <p style={{ color: C.muted, fontSize: 13, lineHeight: 1.7 }}>
-              The trusted local services directory for Tiaret wilaya. Connecting skilled service providers with residents across the region.
+              The trusted local services directory for Tiaret wilaya. Connecting professional service providers with residents across the region.
             </p>
             <div style={{ marginTop: 16, fontSize: 13, color: C.primary, fontWeight: 600 }}>
               📍 Tiaret, Algeria
@@ -22,7 +22,7 @@ export default function Footer() {
 
           {/* Links */}
           {[
-            { title: "Platform",  links: [{l: "Browse Providers", t: "/browse"}, {l: "How It Works", t: "/about"}, {l: "Reviews", t: "/reviews"}] },
+            { title: "Platform",  links: [{l: "Browse Providers", t: "/browse"}, {l: "How It Works", t: "/about"}] },
             { title: "Dashboard", links: [{l: "My Dashboard", t: "/auth"}, {l: "Join as Provider", t: "/auth?mode=signup"}, {l: "Admin Portal", t: "/dashboard/admin"}] },
             { title: "Explore",   links: [{l: "Search Filters", t: "/browse"}, {l: "Market Stats", t: "/"}, {l: "About Project", t: "/about"}] },
           ].map(col => (

@@ -10,10 +10,10 @@ export default function Requests() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
 
-  const statuses = ["all", "en_attente", "acceptee", "en_cours", "terminee", "annulee"];
+  const statuses = ["all", "PENDING", "NEGOTIATING", "ACCEPTED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "REJECTED"];
   const filtered = MOCK_REQUESTS.filter((r) => {
-    const matchSearch = r.titre.toLowerCase().includes(search.toLowerCase());
-    const matchFilter = filter === "all" || r.statut === filter;
+    const matchSearch = r.titre.toLowerCase().includes(search.toLowerCase()) || r.client.toLowerCase().includes(search.toLowerCase());
+    const matchFilter = filter === "all" || r.status === filter;
     return matchSearch && matchFilter;
   });
 
@@ -23,7 +23,7 @@ export default function Requests() {
 
       <div style={{ display: "flex", gap: 10, marginBottom: 20, flexWrap: "wrap", alignItems: "center" }}>
         <div style={{ flex: 1, minWidth: 220 }}>
-          <SearchBar value={search} onChange={setSearch} placeholder="Search requests..." />
+          <SearchBar value={search} onChange={setSearch} placeholder="Search by title or client..." />
         </div>
         {statuses.map((s) => (
           <button key={s} onClick={() => setFilter(s)}
@@ -38,12 +38,12 @@ export default function Requests() {
           <Card key={r.id} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 20px" }}>
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 700, color: C.dark, fontSize: 14, marginBottom: 4 }}>{r.titre}</div>
-              <div style={{ fontSize: 12, color: C.muted }}>{r.client} → {r.provider || "Unassigned"} · {r.category} · {r.date}</div>
-              <div style={{ fontSize: 12, color: C.text, marginTop: 4 }}>{r.description}</div>
+              <div style={{ fontSize: 12, color: C.muted }}>{r.client} → {r.provider || "Unassigned"} · {r.category} · {r.desired_date}</div>
+              <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>📍 {r.address}</div>
             </div>
             <div style={{ textAlign: "right", flexShrink: 0 }}>
-              <Badge statut={r.statut} />
-              <div style={{ fontSize: 13, fontWeight: 700, color: C.dark, marginTop: 8 }}>{r.price}</div>
+              <Badge statut={r.status} />
+              <div style={{ fontSize: 13, fontWeight: 700, color: C.dark, marginTop: 8 }}>{r.total_amount} DA</div>
             </div>
           </Card>
         ))}

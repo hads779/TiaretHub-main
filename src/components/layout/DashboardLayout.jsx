@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import { C, F } from "../../styles/theme";
 
-export default function DashboardLayout({ navItems, active, setActive, user, onLogout, onHome, children, title }) {
+export default function DashboardLayout({ navItems, active, setActive, user, onLogout, children, title }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -77,8 +78,8 @@ export default function DashboardLayout({ navItems, active, setActive, user, onL
           </div>
 
           {/* Home link */}
-          <button
-            onClick={onHome}
+          <Link
+            to="/"
             style={{
               background: "none",
               border: `2px solid ${C.gray}`,
@@ -89,10 +90,13 @@ export default function DashboardLayout({ navItems, active, setActive, user, onL
               cursor: "pointer",
               color: C.muted,
               fontFamily: F.body,
+              textDecoration: "none",
+              display: "inline-flex",
+              alignItems: "center"
             }}
           >
             🏠 Home
-          </button>
+          </Link>
         </header>
 
         {/* Content */}

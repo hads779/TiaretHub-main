@@ -5,7 +5,6 @@ import Requests from "./Requests";
 import Reviews from "./Reviews";
 import Messages from "./Messages";
 import Profile from "./Profile";
-import Settings from "./Settings";
 
 const NAV = [
   { id: "overview", icon: "📊", label: "Overview" },
@@ -13,10 +12,9 @@ const NAV = [
   { id: "reviews",  icon: "⭐", label: "My Reviews" },
   { id: "messages", icon: "💬", label: "Messages", badge: 2 },
   { id: "profile",  icon: "👤", label: "Profile" },
-  { id: "settings", icon: "⚙️", label: "Settings" },
 ];
 
-const SECTIONS = { overview: Overview, requests: Requests, reviews: Reviews, messages: Messages, profile: Profile, settings: Settings };
+const SECTIONS = { overview: Overview, requests: Requests, reviews: Reviews, messages: Messages, profile: Profile };
 
 export default function ClientLayout({ user, onLogout, onHome }) {
   const [active, setActive] = useState("overview");

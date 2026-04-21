@@ -14,23 +14,26 @@ export default function Portfolio() {
       </SectionTitle>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 16 }}>
-        {provider.photos.map((photo, i) => (
-          <Card key={i} style={{ padding: 0, overflow: "hidden" }}>
-            <div
-              style={{
-                height: 180,
-                background: `url(${photo}) center/cover`,
-                borderRadius: "12px 12px 0 0",
-              }}
-            />
-            <div style={{ padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontSize: 12, color: C.muted }}>Photo {i + 1}</span>
-              <button style={{ background: "none", border: "none", color: C.red, cursor: "pointer", fontSize: 12, fontWeight: 700 }}>
-                Remove
-              </button>
-            </div>
-          </Card>
-        ))}
+        {provider.portfolio_images.map((photo) => {
+          const date = new Date(photo.uploaded_at).toLocaleDateString();
+          return (
+            <Card key={photo.id} style={{ padding: 0, overflow: "hidden" }}>
+              <div
+                style={{
+                  height: 180,
+                  background: `url(${photo.image_url}) center/cover`,
+                  borderRadius: "12px 12px 0 0",
+                }}
+              />
+              <div style={{ padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span style={{ fontSize: 11, color: C.muted, fontWeight: 600 }}>{date}</span>
+                <button style={{ background: "none", border: "none", color: C.red, cursor: "pointer", fontSize: 12, fontWeight: 700 }}>
+                  Remove
+                </button>
+              </div>
+            </Card>
+          );
+        })}
 
         {/* Upload placeholder */}
         <Card
